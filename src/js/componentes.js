@@ -10,11 +10,11 @@ const anchorFiltros = document.querySelectorAll('.filtro');
 const fecha = document.querySelector('#Conclusion-de-actividad');
 
 export const crearTodoHtml = (todo) => { 
-	compararFecha(todo)
+	const clases = [todo.completado ? 'completed' : '', estaVencida(todo) ? 'vencida' : ''].join(' ').trim();
 	   const htmlTodo = `
-	   <li class="${(todo.completado)?'completed': ''}" data-id="${todo.id}">
+	   <li class="${clases}" data-id="${todo.id}">
 		<div class="view">
-			<input class="toggle" type=" ${ (todo.completado)?'checked': ''}" checked>
+			<input class="toggle" type="checkbox" ${todo.completado ? 'checked' : ''}>
             <label style=" display: flex;justify-content: space-between; "> ${todo.tarea} <small style="font-size: 15px; display: flex; align-items: center; margin-right: 35px;">Termina: <date> ${todo.finishDate}</date></small></label>
 			<button class="destroy"></button>
 		</div>
@@ -101,14 +101,16 @@ btnBorrar.addEventListener('click', ()=>{
 	}
 });
 //fecha
-function compararFecha(todo) {
-    let finishDate = new Date(todo.finishDate),
-        fechaActual = new Date();
-
-
-
-    if (finishDate <= fechaActual) {
-        console.log(todo);
-        todo.completado = true;
-    }
+// Una tarea vence cuando ya pasó su día de término, contado en la hora local.
+// No se marca como completada: si se marcara, «Borrar completados» la borraría
+// sin que nadie la haya terminado.
+export function estaVencida(todo, ahora = new Date()) {
+	if (todo.completado || !todo.finishDate) return false;
+	const hoy = [
+		ahora.getFullYear(),
+		String(ahora.getMonth() + 1).padStart(2, '0'),
+		String(ahora.getDate()).padStart(2, '0'),
+	].join('-');
+	// finishDate viene de <input type="date">: siempre AAAA-MM-DD
+	return todo.finishDate < hoy;
 }

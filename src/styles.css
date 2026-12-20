@@ -225,6 +225,11 @@ body {
 	text-decoration: line-through;
 }
 
+.todo-list li.vencida date {
+	color: #c0392b;
+	font-weight: bold;
+}
+
 .todo-list li .destroy {
 	display:none;
 	position: absolute;
